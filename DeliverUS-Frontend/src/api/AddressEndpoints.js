@@ -1,7 +1,7 @@
 import { get, post, patch, destroy } from './helpers/ApiRequestsHelper'
 
-function getAddresses (data) {
-  return get('shippingaddresses', data)
+function getAddresses () {
+  return get('shippingaddresses')
 }
 
 function addAddress (data) {

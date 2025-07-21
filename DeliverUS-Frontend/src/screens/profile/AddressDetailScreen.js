@@ -8,16 +8,6 @@ import { addAddress } from '../../api/AddressEndpoints'
 import { showMessage } from 'react-native-flash-message'
 import { brandPrimary, brandPrimaryTap, brandSuccessDisabled } from '../../styles/GlobalStyles'
 
-const validationSchema = yup.object().shape({
-  alias: yup.string().required('El alias es obligatorio'),
-  street: yup.string().required('La calle es obligatoria'),
-  city: yup.string().required('La ciudad es obligatoria'),
-  province: yup.string(),
-  zipCode: yup.string()
-    .matches(/^[0-9]{5}$/, 'Código postal debe tener 5 dígitos')
-    .required('El código postal es obligatorio'),
-})
-
 export default function AddAddressScreen({ navigation, route }) {
   const existing = route.params?.address || {}
   const initialValues = {
@@ -29,6 +19,16 @@ export default function AddAddressScreen({ navigation, route }) {
     zipCode: existing.zipCode || '',
     isDefault: existing.isDefault ?? false
   }
+
+const validationSchema = yup.object().shape({
+  alias: yup.string().required('El alias es obligatorio'),
+  street: yup.string().required('La calle es obligatoria'),
+  city: yup.string().required('La ciudad es obligatoria'),
+  province: yup.string(),
+  zipCode: yup.string()
+    .matches(/^[0-9]{5}$/, 'Código postal debe tener 5 dígitos')
+    .required('El código postal es obligatorio'),
+})
 
 const handleSubmit = async (values) => {
     try {

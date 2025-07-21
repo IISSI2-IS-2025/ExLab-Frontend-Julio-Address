@@ -65,7 +65,6 @@ export default function AddressScreen({ navigation, route }) {
           <Ionicons name={item.isDefault ? 'star' : 'star-outline'} size={24} color={brandPrimary} />
         </Pressable>
         <Pressable
-          //onPress={() => handleDelete(item.id)}
           onPress={() => setAddressToBeDeleted(item.id)}
 
           style={({ pressed }) => [
