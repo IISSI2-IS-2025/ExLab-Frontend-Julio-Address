@@ -127,7 +127,7 @@ export default function AddressScreen ({ navigation, route }) {
         ListEmptyComponent={renderEmptyList}
       />
       <Pressable
-        onPress={() => navigation.navigate('AddressDetailScreen', { id: route.params.id })}
+        onPress={() => navigation.navigate('AddressDetailScreen')}
         style={({ pressed }) => [
           { backgroundColor: pressed ? brandPrimaryTap : brandPrimary },
           styles.button
