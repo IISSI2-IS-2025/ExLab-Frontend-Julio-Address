@@ -1,44 +1,52 @@
-import React from 'react'
-import { StyleSheet, View, ScrollView, KeyboardAvoidingView, Platform, Pressable, Switch  } from 'react-native'
+import React, { useState } from 'react'
+import { StyleSheet, View, ScrollView, KeyboardAvoidingView, Platform, Pressable, Switch } from 'react-native'
 import { Formik } from 'formik'
 import * as yup from 'yup'
 import InputItem from '../../components/InputItem'
 import TextSemibold from '../../components/TextSemibold'
+import * as GlobalStyles from '../../styles/GlobalStyles'
 import { addAddress } from '../../api/AddressEndpoints'
 import { showMessage } from 'react-native-flash-message'
 import { brandPrimary, brandPrimaryTap, brandSuccessDisabled } from '../../styles/GlobalStyles'
+import TextError from '../../components/TextError'
 
-export default function AddAddressScreen({ navigation, route }) {
-  const existing = route.params?.address || {}
+export default function AddAddressScreen ({ navigation }) {
+  const [backendErrors, setBackendErrors] = useState()
+
   const initialValues = {
-    id: existing.id || null,
-    alias: existing.alias || '',
-    street: existing.street || '',
-    city: existing.city || '',
-    province: existing.province || '',
-    zipCode: existing.zipCode || '',
-    isDefault: existing.isDefault ?? false
+    id: null,
+    alias: '',
+    street: '',
+    city: '',
+    province: '',
+    zipCode: '',
+    isDefault: false
   }
 
-const validationSchema = yup.object().shape({
-  alias: yup.string().required('El alias es obligatorio'),
-  street: yup.string().required('La calle es obligatoria'),
-  city: yup.string().required('La ciudad es obligatoria'),
-  province: yup.string(),
-  zipCode: yup.string()
-    .matches(/^[0-9]{5}$/, 'Código postal debe tener 5 dígitos')
-    .required('El código postal es obligatorio'),
-})
+  const validationSchema = yup.object().shape({
+    alias: yup.string().required('El alias es obligatorio'),
+    street: yup.string().required('La calle es obligatoria'),
+    city: yup.string().required('La ciudad es obligatoria'),
+    province: yup.string(),
+    zipCode: yup.string()
+      .matches(/^[0-9]{5}$/, 'Código postal debe tener 5 dígitos')
+      .required('El código postal es obligatorio')
+  })
 
-const handleSubmit = async (values) => {
+  const createAddress = async (values) => {
+    setBackendErrors([])
     try {
-      await addAddress(values)
-      showMessage({ message: 'Dirección guardada', type: 'success' })
-      navigation.navigate('AddressScreen', {id: route.params.id  })
-    } catch (err) {
-      console.log('Address saved:', values)
-      console.error('Error saving address:', err)
-      showMessage({ message: 'Error guardando dirección', description: err.toString(), type: 'danger' })
+      const address = await addAddress(values)
+      showMessage({
+        message: `Dirección ${address.alias} guardada`,
+        type: 'success',
+        style: GlobalStyles.flashStyle,
+        titleStyle: GlobalStyles.flashTextStyle
+      })
+      navigation.navigate('AddressScreen', { dirty: true })
+    } catch (error) {
+      console.log(error)
+      setBackendErrors(error.errors)
     }
   }
 
@@ -46,7 +54,7 @@ const handleSubmit = async (values) => {
     <Formik
       initialValues={initialValues}
       validationSchema={validationSchema}
-      onSubmit={handleSubmit}
+      onSubmit={createAddress}
     >
       {({ handleSubmit, isValid, values, setFieldValue }) => (
         <ScrollView contentContainerStyle={styles.scrollContainer}>
@@ -56,7 +64,7 @@ const handleSubmit = async (values) => {
           >
             <View style={styles.container}>
               <TextSemibold textStyle={styles.title}>
-                {existing.id ? 'Editar dirección' : 'Nueva dirección'}
+                Nueva dirección
               </TextSemibold>
 
               <InputItem label="Alias" name="alias" placeholder="Casa, Trabajo..." />
@@ -64,7 +72,7 @@ const handleSubmit = async (values) => {
               <InputItem label="Ciudad" name="city" placeholder="Ej: Dos Hermanas" />
               <InputItem label="Provincia" name="province" placeholder="Ej: Sevilla" />
               <InputItem label="Código postal" name="zipCode" placeholder="41700" keyboardType="numeric" />
-              
+
               <View style={styles.toggleContainer}>
                 <TextSemibold textStyle={styles.toggleLabel}>
                   Dirección predeterminada
@@ -76,7 +84,10 @@ const handleSubmit = async (values) => {
                   trackColor={{ true: brandPrimaryTap, false: '#ccc' }}
                 />
               </View>
-              
+
+              {backendErrors &&
+                backendErrors.map((error, index) => <TextError key={index}>{error.param}-{error.msg}</TextError>)}
+
               <Pressable
                 onPress={handleSubmit}
                 disabled={!isValid}
@@ -98,37 +109,37 @@ const handleSubmit = async (values) => {
 
 const styles = StyleSheet.create({
   scrollContainer: {
-    flexGrow: 1,
+    flexGrow: 1
   },
   keyboardView: {
-    flex: 1,
+    flex: 1
   },
   container: {
     flex: 1,
-    padding: 20,
+    padding: 20
   },
   title: {
     fontSize: 20,
-    marginBottom: 15,
+    marginBottom: 15
   },
   button: {
     borderRadius: 8,
     height: 40,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 20
   },
   buttonText: {
     fontSize: 16,
-    color: 'white',
+    color: 'white'
   },
   toggleContainer: {
-   flexDirection: 'row',
-   alignItems: 'center',
-   justifyContent: 'space-between',
-   marginTop: 20,
- },
- toggleLabel: {
-   fontSize: 16,
- },
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 20
+  },
+  toggleLabel: {
+    fontSize: 16
+  }
 })
